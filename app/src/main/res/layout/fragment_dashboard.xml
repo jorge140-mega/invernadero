@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/background_green">
+
+        <TextView
+            android:id="@+id/txtTemp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Temperatura"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/txtLuz"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Luz"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/alertText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Estado"
+            android:textSize="18sp"
+            android:gravity="center"
+            android:paddingTop="16dp" />
+
+    </LinearLayout>
+</layout>
