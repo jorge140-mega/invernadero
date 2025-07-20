@@ -1,0 +1,9 @@
+<SeekBar xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sliderTemp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:max="50"
+    android:progress="26"
+    android:progressTint="#8BC34A"
+    android:thumbTint="#8BC34A"
+    android:layout_marginTop="8dp"/>
