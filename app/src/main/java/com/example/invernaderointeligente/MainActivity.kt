@@ -1,11 +1,13 @@
 package com.example.invernaderointeligente
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.view.animation.AnimationUtils
+import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
 import com.example.invernaderointeligente.databinding.ActivityMainBinding
 import com.github.mikephil.charting.components.XAxis
@@ -18,6 +20,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var tts: TextToSpeech
+    private lateinit var toggle: ActionBarDrawerToggle
 
     private val handler = Handler(Looper.getMainLooper())
     private val updateInterval: Long = 5000
@@ -39,14 +42,34 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // Configurar toolbar como actionbar
+        setSupportActionBar(binding.toolbar)
+
+        // Inicializar ActionBarDrawerToggle para mostrar botón hamburguesa y abrir/cerrar drawer
+        toggle = ActionBarDrawerToggle(
+            this,
+            binding.drawerLayout,
+            binding.toolbar,
+            R.string.navigation_drawer_open,
+            R.string.navigation_drawer_close
+        )
+        binding.drawerLayout.addDrawerListener(toggle)
+        toggle.syncState()
+
+        // Nombre usuario en título
+        val sharedPref = getSharedPreferences("userData", MODE_PRIVATE)
+        val name = sharedPref.getString("name", "Usuario")
+        binding.tvTitle.text = "Hola, $name 👋"
+
+        // Setup charts y text to speech
         setupCharts()
         setupTextToSpeech()
 
-        binding.btnSpeak.setOnClickListener { speakStatus() }
-
+        // Botones y sliders
         binding.btnSimulateRiego.setOnClickListener {
             val anim = AnimationUtils.loadAnimation(this, R.anim.drop_fall)
             binding.humidityDropIcon.startAnimation(anim)
@@ -70,7 +93,28 @@ class MainActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(seek: android.widget.SeekBar?) {}
         })
 
+        // Iniciar actualización periódica
         handler.post(updateRunnable)
+
+        // Listener menú lateral (NavigationView)
+        binding.navigationView.setNavigationItemSelectedListener { menuItem ->
+            when(menuItem.itemId) {
+                R.id.menu_logout -> {
+                    logout()
+                    true
+                }
+                R.id.menu_profile -> {
+                    // Aquí abrimos ProfileActivity
+                    val intent = Intent(this, ProfileActivity::class.java)
+                    startActivity(intent)
+                    true
+                }
+                else -> false
+            }.also {
+                binding.drawerLayout.closeDrawers()
+            }
+        }
+
     }
 
     private fun simulateSensorData() {
@@ -81,19 +125,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateUI() {
-        // Texto
         binding.tvTemp.text = String.format("%.1f°C", tempValue)
         binding.tvHumidity.text = "${humidityValue.toInt()}%"
         binding.tvLight.text = "$luxValue lux"
 
-        // Estados
         binding.tvTempStatus.text = if (tempValue in 22f..30f) "Óptima" else "Alta"
         binding.tvTempStatus.setTextColor(if (tempValue in 22f..30f) Color.GREEN else Color.RED)
 
         binding.tvHumidityStatus.text = if (humidityValue >= 50f) "Estable" else "Baja"
         binding.tvHumidityStatus.setTextColor(if (humidityValue >= 50f) Color.GREEN else Color.RED)
 
-        // Alertas
         if (tempValue > 32 || humidityValue < 45 || luxValue < 400) {
             binding.tvAlert.text = "❗ ¡Humedad baja! (${humidityValue.toInt()}%) - Regar zona norte"
             binding.tvAlert.setBackgroundResource(R.drawable.bg_alert_warning)
@@ -102,10 +143,7 @@ class MainActivity : AppCompatActivity() {
             binding.tvAlert.setBackgroundResource(R.drawable.bg_alert_ok)
         }
 
-        // Barra de luz
         binding.progressLight.progress = luxValue
-
-        // Gráficas
         addChartEntry()
     }
 
@@ -164,6 +202,16 @@ class MainActivity : AppCompatActivity() {
     private fun speakStatus() {
         val text = "Temperatura: ${binding.tvTemp.text}. Humedad: ${binding.tvHumidity.text}. Luz: ${binding.tvLight.text}."
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
+    }
+
+    private fun logout() {
+        val sharedPref = getSharedPreferences("userData", MODE_PRIVATE)
+        sharedPref.edit().remove("isLoggedIn").apply()
+
+        val intent = Intent(this, LoginActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
     }
 
     override fun onDestroy() {
