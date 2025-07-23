@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Estado seleccionado/activo -->
-    <item android:color="@color/green_dark" android:state_checked="true"/>
-    <!-- Estado inactivo -->
-    <item android:color="@color/green"/>
+    <!-- Estado presionado -->
+    <item android:state_pressed="true" android:color="#A5D6A7" /> <!-- verde suave -->
+    <!-- Estado seleccionado -->
+    <item android:state_checked="true" android:color="#81C784" /> <!-- verde un poco más oscuro -->
+    <!-- Normal -->
+    <item android:color="@android:color/transparent" />
 </selector>

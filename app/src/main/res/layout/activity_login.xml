@@ -3,14 +3,33 @@
     android:orientation="vertical"
     android:gravity="center"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/background_green">
+
+    <!-- Logo centrado -->
+    <ImageView
+        android:id="@+id/logo"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/logo"
+        android:contentDescription="Logo Invernadero"
+        android:layout_marginBottom="32dp"
+        android:scaleType="centerInside" />
 
     <EditText
         android:id="@+id/inputEmail"
         android:hint="Correo electrónico"
         android:inputType="textEmailAddress"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:background="@drawable/edittext_background"
+        android:padding="12dp"
+        android:textColor="@color/green_dark"
+        android:textColorHint="@color/green_medium"
+        android:textSize="16sp"
+        android:drawableLeft="@drawable/email"
+        android:drawablePadding="8dp"
+        android:layout_marginBottom="16dp" />
 
     <EditText
         android:id="@+id/inputPassword"
@@ -18,22 +37,34 @@
         android:inputType="textPassword"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp" />
+        android:background="@drawable/edittext_background"
+        android:padding="12dp"
+        android:textColor="@color/green_dark"
+        android:textColorHint="@color/green_medium"
+        android:textSize="16sp"
+        android:drawableLeft="@drawable/lock"
+        android:drawablePadding="8dp"
+        android:layout_marginBottom="24dp" />
 
     <Button
         android:id="@+id/btnLogin"
         android:text="Iniciar Sesión"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" />
+        android:backgroundTint="@color/green_medium"
+        android:textColor="@android:color/white"
+        android:textAllCaps="false"
+        android:padding="12dp"
+        android:textSize="18sp"
+        android:layout_marginBottom="16dp"
+        android:elevation="4dp"
+        android:fontFamily="sans-serif-medium" />
 
     <TextView
         android:id="@+id/linkRegister"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="¿No tienes cuenta? Regístrate aquí"
-        android:textColor="@color/purple_500"
-        android:paddingTop="16dp"
+        android:textColor="@color/green_dark"
         android:textSize="16sp" />
-
 </LinearLayout>
