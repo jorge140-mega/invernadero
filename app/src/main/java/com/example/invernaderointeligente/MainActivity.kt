@@ -1,5 +1,6 @@
 package com.example.invernaderointeligente
 
+
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -32,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     private var tempValue = 26f
     private var humidityValue = 60f
     private var luxValue = 850
+    private var isVoiceEnabled = true
 
     private val updateRunnable = object : Runnable {
         override fun run() {
@@ -46,10 +48,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Configurar toolbar como actionbar
         setSupportActionBar(binding.toolbar)
 
-        // Inicializar ActionBarDrawerToggle para mostrar botón hamburguesa y abrir/cerrar drawer
         toggle = ActionBarDrawerToggle(
             this,
             binding.drawerLayout,
@@ -60,19 +60,25 @@ class MainActivity : AppCompatActivity() {
         binding.drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
 
-        // Nombre usuario en título
         val sharedPref = getSharedPreferences("userData", MODE_PRIVATE)
         val name = sharedPref.getString("name", "Usuario")
         binding.tvTitle.text = "Hola, $name 👋"
 
-        // Setup charts y text to speech
         setupCharts()
         setupTextToSpeech()
+        // Switch para activar/desactivar el audio
+        binding.switchVoice.isChecked = isVoiceEnabled
+        binding.switchVoice.setOnCheckedChangeListener { _, isChecked ->
+            isVoiceEnabled = isChecked
+        }
 
-        // Botones y sliders
+
         binding.btnSimulateRiego.setOnClickListener {
             val anim = AnimationUtils.loadAnimation(this, R.anim.drop_fall)
             binding.humidityDropIcon.startAnimation(anim)
+            if (isVoiceEnabled) {
+                tts.speak("Simulando riego", TextToSpeech.QUEUE_FLUSH, null, null)
+            }
         }
 
         binding.sliderTemp.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
@@ -80,6 +86,7 @@ class MainActivity : AppCompatActivity() {
                 tempValue = value.toFloat()
                 updateUI()
             }
+
             override fun onStartTrackingTouch(seek: android.widget.SeekBar?) {}
             override fun onStopTrackingTouch(seek: android.widget.SeekBar?) {}
         })
@@ -89,32 +96,36 @@ class MainActivity : AppCompatActivity() {
                 humidityValue = value.toFloat()
                 updateUI()
             }
+
             override fun onStartTrackingTouch(seek: android.widget.SeekBar?) {}
             override fun onStopTrackingTouch(seek: android.widget.SeekBar?) {}
         })
 
-        // Iniciar actualización periódica
         handler.post(updateRunnable)
 
-        // Listener menú lateral (NavigationView)
         binding.navigationView.setNavigationItemSelectedListener { menuItem ->
-            when(menuItem.itemId) {
+            when (menuItem.itemId) {
                 R.id.menu_logout -> {
                     logout()
                     true
                 }
+
                 R.id.menu_profile -> {
-                    // Aquí abrimos ProfileActivity
                     val intent = Intent(this, ProfileActivity::class.java)
                     startActivity(intent)
                     true
                 }
+                R.id.menu_about -> {
+                    val intent = Intent(this, VideoActivity::class.java)
+                    startActivity(intent)
+                    true
+                }
+
                 else -> false
             }.also {
                 binding.drawerLayout.closeDrawers()
             }
         }
-
     }
 
     private fun simulateSensorData() {
@@ -129,23 +140,63 @@ class MainActivity : AppCompatActivity() {
         binding.tvHumidity.text = "${humidityValue.toInt()}%"
         binding.tvLight.text = "$luxValue lux"
 
-        binding.tvTempStatus.text = if (tempValue in 22f..30f) "Óptima" else "Alta"
-        binding.tvTempStatus.setTextColor(if (tempValue in 22f..30f) Color.GREEN else Color.RED)
+        // Evaluar temperatura
+        val tempStatus = when {
+            tempValue < 22f -> "Baja"
+            tempValue > 30f -> "Alta"
+            else -> "Óptima"
+        }
+        binding.tvTempStatus.text = tempStatus
+        binding.tvTempStatus.setTextColor(if (tempStatus == "Óptima") Color.GREEN else Color.RED)
 
-        binding.tvHumidityStatus.text = if (humidityValue >= 50f) "Estable" else "Baja"
-        binding.tvHumidityStatus.setTextColor(if (humidityValue >= 50f) Color.GREEN else Color.RED)
+        // Evaluar humedad
+        val humidityStatus = if (humidityValue >= 50f) "Estable" else "Baja"
+        binding.tvHumidityStatus.text = humidityStatus
+        binding.tvHumidityStatus.setTextColor(if (humidityStatus == "Estable") Color.GREEN else Color.RED)
 
+        // Mensaje general y audio
         if (tempValue > 32 || humidityValue < 45 || luxValue < 400) {
             binding.tvAlert.text = "❗ ¡Humedad baja! (${humidityValue.toInt()}%) - Regar zona norte"
             binding.tvAlert.setBackgroundResource(R.drawable.bg_alert_warning)
+            if (isVoiceEnabled) {
+                tts.speak(
+                    "Alerta. Humedad baja. Se recomienda riego en la zona norte",
+                    TextToSpeech.QUEUE_FLUSH,
+                    null,
+                    null
+                )
+            }
         } else {
             binding.tvAlert.text = "✅ Todo en condiciones óptimas"
             binding.tvAlert.setBackgroundResource(R.drawable.bg_alert_ok)
-        }
+            if (isVoiceEnabled) {
+            tts.speak("Condiciones óptimas. Humedad estable", TextToSpeech.QUEUE_FLUSH, null, null)
+        }}
+
+        // Audio adicional para temperatura y luz
+        speakAmbientStatus()
 
         binding.progressLight.progress = luxValue
         addChartEntry()
     }
+
+    private fun speakAmbientStatus() {
+        val tempDesc = when {
+            tempValue < 22f -> "Temperatura baja"
+            tempValue > 30f -> "Temperatura alta"
+            else -> "Temperatura óptima"
+        }
+
+        val lightDesc = when {
+            luxValue < 400 -> "Luz insuficiente"
+            luxValue > 900 -> "Demasiada luz"
+            else -> "Luz adecuada"
+        }
+
+        val message = "$tempDesc. $lightDesc."
+        if (isVoiceEnabled) {
+        tts.speak(message, TextToSpeech.QUEUE_ADD, null, null)
+    }}
 
     private fun addChartEntry() {
         entriesTemp.add(Entry(xValue, tempValue))
@@ -199,10 +250,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun speakStatus() {
-        val text = "Temperatura: ${binding.tvTemp.text}. Humedad: ${binding.tvHumidity.text}. Luz: ${binding.tvLight.text}."
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
-    }
 
     private fun logout() {
         val sharedPref = getSharedPreferences("userData", MODE_PRIVATE)

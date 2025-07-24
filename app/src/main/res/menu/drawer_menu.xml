@@ -12,4 +12,10 @@
         android:icon="@drawable/salida"
     android:iconTint="@color/green_dark"
     android:titleTextColor="@color/green_dark" />
+    <item
+        android:id="@+id/menu_about"
+        android:title="¿Quiénes somos?"
+        android:icon="@drawable/expediente" />
+
+
 </menu>

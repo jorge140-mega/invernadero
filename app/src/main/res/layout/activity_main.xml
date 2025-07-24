@@ -25,6 +25,7 @@
                 android:layout_height="match_parent"
                 android:title="Invernadero Inteligente"
                 android:titleTextColor="@android:color/white" />
+
         </com.google.android.material.appbar.AppBarLayout>
 
         <!-- Contenido principal debajo del Toolbar -->
@@ -57,6 +58,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
+
 
             <!-- Tarjetas de datos: Temperatura, Humedad, Luz -->
             <LinearLayout
@@ -288,6 +290,20 @@
                     android:paddingTop="12dp"
                     android:paddingBottom="12dp"
                     android:layout_gravity="center" />
+                <TextView
+                    android:id="@+id/textAudio"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Audio Activado"
+                    android:textSize="16sp" />
+
+                <Switch
+                    android:id="@+id/switchVoice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true" />
+
             </LinearLayout>
 
             <!-- Simuladores -->
